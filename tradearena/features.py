@@ -1,12 +1,11 @@
 """Price-only features known at the close of day t, and the next-day direction target."""
-import numpy as np
 import pandas as pd
 
 
 def rsi(close, n=14):
     d = close.diff()
     up, dn = d.clip(lower=0).rolling(n).mean(), (-d.clip(upper=0)).rolling(n).mean()
-    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    return 100 * up / (up + dn)  # equals 100 - 100/(1+up/dn), but stays 100 (not NaN) when the window has no losses
 
 
 def build(close: pd.Series) -> pd.DataFrame:
